@@ -419,7 +419,10 @@ main section:nth-of-type(3) .g2{grid-template-columns:minmax(0,1fr);gap:20px}.sc
 ]</script>
 <script>{
 const $=i=>document.getElementById(i),DAY=864e5,MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const R=JSON.parse($('data').textContent).map((r,i)=>{const[y,m,d]=r[0].split('-').map(Number);return{i,d:r[0],y,m,q:Math.ceil(m/3),day:d,t:Date.UTC(y,m-1,d),dau:r[1],xang:r[2],dau2:r[3],xang2:r[4]}});
+// A price that this visitor's browser read from Petrolimex before GitHub added it (see the end of the script)
+const ROWS=JSON.parse($('data').textContent),SAVED=ROWS.at(-1);let live=null;try{live=JSON.parse(sessionStorage.getItem('live'))}catch{}
+if(live&&live[0]>SAVED[0])ROWS.push(live);
+const R=ROWS.map((r,i)=>{const[y,m,d]=r[0].split('-').map(Number);return{i,d:r[0],y,m,q:Math.ceil(m/3),day:d,t:Date.UTC(y,m-1,d),dau:r[1],xang:r[2],dau2:r[3],xang2:r[4]}});
 R.forEach((r,i)=>{const p=R[i-1];for(const k of['dau','xang']){r['c_'+k]=p&&r[k]&&p[k]?r[k]-p[k]:null;r['p_'+k]=r['c_'+k]===null?null:r['c_'+k]/p[k]}r.gap=r.xang?r.dau-r.xang:null});
 const S=[['dau','Diesel 0.05S-II'],['xang','Gasoline RON 95-III']],L=R.at(-1),P=R.at(-2),YS=[...new Set(R.map(r=>r.y))];
 const p2=n=>String(n).padStart(2,'0'),f=n=>n==null?'–':Math.round(n).toLocaleString('en-US'),sg=n=>n==null?'–':(n>0?'+':n<0?'−':'')+f(Math.abs(n));
@@ -570,5 +573,16 @@ $('dl').disabled=false;$('dl').onclick=async()=>{const say=t=>$('dls').textConte
 try{if(!window.ExcelJS)await load(LIB[0]);if(!window.JSZip)await load(LIB[1]);const data=await workbook(),filename=`Trucking Fuel Price ${L.d}.xlsx`;
 if(d)await d.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}say('Excel file ready.')}catch(e){console.error(e);say('The file was not saved. Please try again.')}$('dl').disabled=false}})();
 
+// Read the current prices from Petrolimex. The same checks as tools/update.py; if anything looks wrong, keep the saved prices.
+(async()=>{try{
+const items=(await(await fetch('https://portals.petrolimex.com.vn/~apis/portals/cms.item/search?object-identity=search&x-request=eyJGaWx0ZXJCeSI6IHsiQW5kIjogW3siU3lzdGVtSUQiOiB7IkVxdWFscyI6ICI2NzgzZGMxMjcxZmY0NDllOTViNzRhOTUyMDk2NDE2OSJ9fSwgeyJSZXBvc2l0b3J5SUQiOiB7IkVxdWFscyI6ICJhOTU0NTFlMjNiNDc0ZmU1ODg2YmZiN2NmODQzZjUzYyJ9fSwgeyJSZXBvc2l0b3J5RW50aXR5SUQiOiB7IkVxdWFscyI6ICIzODAxMzc4ZmUxZTA0NWIxYWZhMTBkZTdjNTc3NjEyNCJ9fSwgeyJTdGF0dXMiOiB7IkVxdWFscyI6ICJQdWJsaXNoZWQifX1dfSwgIlNvcnRCeSI6IHsiTGFzdE1vZGlmaWVkIjogIkRlc2NlbmRpbmcifSwgIlBhZ2luYXRpb24iOiB7IlRvdGFsUmVjb3JkcyI6IC0xLCAiVG90YWxQYWdlcyI6IDAsICJQYWdlU2l6ZSI6IDAsICJQYWdlTnVtYmVyIjogMH19',{signal:AbortSignal.timeout(15000)})).json()).Objects,pick=t=>{const a=items.filter(x=>x.Title.trim()===t);if(a.length!==1)throw Error(t);return a[0]};
+const a=pick('DO 0,05S-II'),b=pick('Xăng E10 RON 95-III'),day=ms=>new Date(ms+7*36e5).toISOString().slice(0,10),now=day(Date.now());
+const row=[day(Math.max(Date.parse(a.LastModified),Date.parse(b.LastModified))),...[a.Zone1Price,b.Zone1Price,a.Zone2Price,b.Zone2Price].map(Number)],[d,d1,g1,d2,g2]=row;
+if(!row.slice(1).every(Number.isInteger))return;
+if(row.slice(1).join()!==SAVED.slice(1).join()){
+if(d<=SAVED[0]||d>now||Math.abs(d1/SAVED[1]-1)>.35||Math.abs(g1/SAVED[2]-1)>.35||d2<=d1||d2>=d1*1.05||g2<=g1||g2>=g1*1.05)return;
+if(JSON.stringify(row)!==JSON.stringify(live)){sessionStorage.setItem('live',JSON.stringify(row));location.reload();return}}
+$('chk').dateTime=now;$('chk').textContent=new Date(now+'T00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});$('warn').innerHTML='';
+}catch(e){console.info('Petrolimex prices could not be read, showing the saved ones.',e.message)}})();
 }
 </script></body></html>
