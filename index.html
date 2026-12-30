@@ -9,14 +9,15 @@
 :root{color-scheme:light;--bg:#fff;--ink:#241f20;--mute:#56534f;--line:#efeeed;--line2:#d6d4d3;--dau:#eb0028;--xang:#1f77c9;--sky:#f7f6f6}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
 .w{max-width:1240px;margin:0 auto;padding:0 20px}
 h1,h2,h3,.card b{font-family:Lexend,"Be Vietnam Pro",system-ui,sans-serif}
-header{background:var(--sky);border-top:8px solid #eb0028;padding:14px 0 40px}
+header{background:var(--sky);border-top:8px solid #eb0028;padding:14px 0 24px}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px 24px;flex-wrap:wrap}
-.tabs{display:flex;flex-wrap:wrap;gap:0 24px}
-.tabs button{font:inherit;font-weight:500;color:var(--mute);text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0;border:0;background:none;cursor:pointer}
-.tabs button[aria-pressed=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 -3px #eb0028}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{font:inherit;font-size:15px;font-weight:500;color:var(--ink);min-height:44px;padding:0 16px;border:1px solid #898784;border-radius:10px;background:#fff;cursor:pointer}.tabs button:hover{background:var(--sky);border-color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.panel{background:#fff;border:1px solid var(--line2);border-radius:16px;padding:24px}div.panel+div.panel{margin-top:24px}
 h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:30px 0 8px;font-weight:700;letter-spacing:-.01em}
 h2{font-size:24px;line-height:1.25;margin:0;font-weight:600}
 h3{font-size:16px;line-height:1.4;margin:0;font-weight:600}
@@ -27,7 +28,7 @@ h3{font-size:16px;line-height:1.4;margin:0;font-weight:600}
 .card b{display:block;font-size:clamp(34px,6.4vw,64px);line-height:1.15;font-weight:700}
 .card p{margin:0;color:var(--mute);font-size:15px}.card strong{color:var(--ink);font-size:17px}
 .card svg{display:block;width:calc(100% + 48px);height:72px;margin:auto -24px 0}
-main section{padding-top:52px}
+main{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 .head{display:flex;justify-content:space-between;align-items:end;gap:10px 24px;flex-wrap:wrap;margin-bottom:14px}
 .key{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:8px}
 .leg{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:15px;color:var(--mute)}
@@ -50,23 +51,26 @@ td i{font-style:normal;color:var(--mute);font-size:14px;margin-left:4px}td.hi{fo
 .none{color:var(--mute);padding:32px 0}
 .warn{background:#fff;border-radius:10px;padding:10px 14px;margin-top:14px;font-size:15px;max-width:70ch}
 .up{color:#0b8a4b}.dn{color:#d9001f}.eq{color:#e0a100}
-#why{border-top:1px solid var(--line2);margin-top:52px;padding-top:36px}#why p{margin:0;max-width:75ch}#why a{color:inherit}
+#why p{margin:0;max-width:75ch}#why a{color:inherit}
 #sum{display:grid;gap:8px;margin:6px 0 22px}.watch{background:var(--sky);border-radius:12px;padding:16px 20px;margin-bottom:10px}.watch h3{margin-bottom:4px}
 .ev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:10px 36px;padding:22px 0;border-top:1px solid var(--line)}.ev h3{font-size:18px}.ev h4,#heads h4{margin:0 0 2px;font-size:14px;font-weight:600;color:var(--mute)}.ev .mv{margin-top:8px;font-size:15px;font-variant-numeric:tabular-nums}#why .src{font-size:14px;color:var(--mute);margin-top:6px}
-#heads{padding:14px 0 30px}#heads .g2{margin-top:10px;gap:20px 36px}#heads ul{list-style:none;margin:0;padding:0}#heads li{padding:9px 0;border-top:1px solid var(--line);line-height:1.45}#heads li span{display:block;font-size:14px;color:var(--mute)}#heads a{text-decoration:none}#heads a:hover{text-decoration:underline}#evh{margin-bottom:12px}
-summary{font-weight:600;min-height:44px;display:list-item;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+#heads .g2{margin-top:10px;gap:20px 36px}#heads ul{list-style:none;margin:0;padding:0}#heads li{padding:9px 0;border-top:1px solid var(--line);line-height:1.45}#heads li span{display:block;font-size:14px;color:var(--mute)}#heads a{text-decoration:none}#heads a:hover{text-decoration:underline}
+details{border:1px solid var(--line2);border-radius:12px;padding:0 18px;margin-top:12px}details[open]{padding-bottom:16px}
+summary{font-weight:600;min-height:48px;display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:9px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s;flex:none;margin-left:2px}details[open]>summary::before{transform:rotate(45deg) translate(-2px,-2px)}summary:hover{text-decoration:underline;text-underline-offset:4px}
+.in{border:0;border-top:1px solid var(--line);border-radius:0;padding:0;margin:0}.in[open]{padding-bottom:0}
 footer{padding:48px 0 40px;color:var(--mute);font-size:14px}footer p{max-width:80ch;margin:0 0 6px}footer a{color:inherit}#by{margin-top:16px;padding-top:16px;border-top:1px solid var(--line2);max-width:none;color:var(--ink)}
 @media(max-width:800px){.ev{grid-template-columns:minmax(0,1fr)}.g2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){header{padding-bottom:24px}h1{margin-top:16px}.dl{margin-bottom:10px}.now{gap:10px}.card{padding:14px 14px 0}.card h2{font-size:14px;min-height:3.1em}.card svg{width:calc(100% + 28px);margin-inline:-14px;height:44px}.card strong{font-size:16px}main section{padding-top:40px}.f label{flex:1 1 90px;display:grid}.f select{margin:0;width:100%}}
-@media(max-width:600px){#rep{min-width:0;font-size:14px}#rep th,#rep td{padding-left:4px}#rep .key{margin-right:5px}#rep :is(th,td):nth-child(3){display:none}#rep thead th{font-size:13px}td i{display:block;margin:0;font-size:13px}.scroll #st{min-width:0;font-size:14px}#st th,#st td{padding-left:6px}.tabs{gap:0 16px}.tabs button{font-size:15px}}
+@media(max-width:600px){header{padding-bottom:16px}h1{margin-top:16px}.dl{margin-bottom:10px}.now{gap:10px}.card{padding:14px 14px 0}.card h2{font-size:14px;min-height:3.1em}.card svg{width:calc(100% + 28px);margin-inline:-14px;height:44px}.card strong{font-size:16px}.panel{padding:16px 14px;border-radius:14px}div.panel+div.panel{margin-top:16px}main{gap:16px}.f label{flex:1 1 90px;display:grid}.f select{margin:0;width:100%}}
+@media(max-width:600px){#rep{min-width:0;font-size:14px}#rep th,#rep td{padding-left:4px}#rep .key{margin-right:5px}#rep :is(th,td):nth-child(3){display:none}#rep thead th{font-size:13px}td i{display:block;margin:0;font-size:13px}.scroll #st{min-width:0;font-size:14px}#st th,#st td{padding-left:6px}.tabs button{padding:0 12px;font-size:14px}}
 @media(max-width:600px){thead th{white-space:normal}#st td,#st th{font-size:13px}#rep td{font-size:13.5px}#rep td i,#st td i{font-size:12.5px}}
 /* Narrow phones */
 @media(max-width:359px){.w{padding:0 14px}#rep th,#rep td,#st th,#st td{font-size:12px!important;padding-left:3px}#rep .key,#st .key{display:none}}
 /* Large monitors: prices on the left, comparisons on the right */
 @media(min-width:1400px){.w{max-width:1760px;padding:0 40px}
-header{padding:32px 0}header .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);grid-template-rows:repeat(4,auto) 1fr;column-gap:48px}header .w>*{grid-column:1}header .now{grid-column:2;grid-row:1/-1;margin:0}
+header{padding:32px 0 24px}header .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);grid-template-rows:repeat(4,auto) 1fr;column-gap:48px}header .w>*{grid-column:1}header .now{grid-column:2;grid-row:1/-1;margin:0}
 h1{margin-top:0}.dl{order:2}.bar{margin-bottom:12px;gap:16px}
-main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:64px}main section{padding-top:40px}
+main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:24px}
 main section:nth-of-type(1){grid-column:2;grid-row:1}main section:nth-of-type(2){grid-column:1;grid-row:1/3}main section:nth-of-type(3){grid-column:2;grid-row:2}main #why{grid-column:1/-1;grid-row:3}
 main section:nth-of-type(3) .g2{grid-template-columns:minmax(0,1fr);gap:20px}.scroll #rep{min-width:0;font-size:15px}#rep th,#rep td{padding-left:8px}#rep td i{display:block;margin:0}}
 @media(min-width:2200px){.w{max-width:2040px}}
@@ -74,23 +78,24 @@ main section:nth-of-type(3) .g2{grid-template-columns:minmax(0,1fr);gap:20px}.sc
 <header><div class="w"><div class="bar"><h1>Trucking Fuel Price</h1><button class="dl" id="dl" type="button" disabled>Export to Excel</button></div><p id="eff"></p><p>Last checked <time id="chk" datetime="2026-12-30"></time></p><p id="dls" class="sub" role="status"></p><div id="warn"></div>
 <div class="now" id="now"></div></div></header>
 <main class="w" id="price">
-<section><div class="head"><h2>What changed</h2><label for="base">Compare with base date <select id="base"></select></label></div>
+<section class="panel"><div class="head"><h2>What changed</h2><label for="base">Compare with base date <select id="base"></select></label></div>
 <div class="scroll"><table id="rep"></table></div></section>
-<section><div class="head"><h2 id="h1"></h2><div class="f" role="group" aria-label="Filters"><label>Year <select id="fy"></select></label><label>Quarter <select id="fq"></select></label><label>Month <select id="fm"></select></label><button type="button" class="link" id="fr">Reset</button></div></div>
+<section><div class="panel"><div class="head"><h2 id="h1"></h2><div class="f" role="group" aria-label="Filters"><label>Year <select id="fy"></select></label><label>Quarter <select id="fq"></select></label><label>Month <select id="fm"></select></label><button type="button" class="link" id="fr">Reset</button></div></div>
 <p class="sub" id="fs" role="status" style="margin-bottom:12px"></p>
 <div id="none" class="none" hidden>No price changes in this period. Choose another year, quarter or month.</div>
 <div id="body"><div class="leg"></div><div class="ch" id="c1"></div><div class="scroll" style="margin-top:12px"><table id="st"></table></div>
-<div style="margin-top:44px"><h3>Look closer at this period</h3><div class="tabs" id="dt" role="group" aria-label="Chart"><button type="button" data-v="chg">Each price change</button><button type="button" data-v="avg">Average price</button><button type="button" data-v="gap">Diesel vs gasoline</button></div>
-<div id="v-chg" class="g2" style="margin-top:16px"><div><div class="leg"><span><span class="key" style="background:var(--dau)"></span>Diesel, change in VND/liter</span></div><div class="ch" id="c2"></div></div><div><div class="leg"><span><span class="key" style="background:var(--xang)"></span>Gasoline, change in VND/liter</span></div><div class="ch" id="c3"></div></div></div>
-<div id="v-avg" style="margin-top:16px"><p class="sub" id="h4"></p><div class="ch" id="c4"></div></div>
-<div id="v-gap" style="margin-top:16px"><p class="sub">Diesel price minus gasoline price, VND/liter. Above zero, diesel costs more.</p><div class="ch" id="c5"></div></div></div></div></section>
-<section><div class="head"><h2>This year against past years</h2><div class="tabs" id="yf" role="group" aria-label="Fuel"><button type="button" data-k="dau">Diesel</button><button type="button" data-k="xang">Gasoline</button></div></div>
+</div></div>
+<div class="panel" id="more"><div class="head"><h2>Look closer at this period</h2><div class="tabs" id="dt" role="group" aria-label="Chart"><button type="button" data-v="chg">Each price change</button><button type="button" data-v="avg">Average price</button><button type="button" data-v="gap">Diesel vs gasoline</button></div></div>
+<div id="v-chg" class="g2"><div><div class="leg"><span><span class="key" style="background:var(--dau)"></span>Diesel, change in VND/liter</span></div><div class="ch" id="c2"></div></div><div><div class="leg"><span><span class="key" style="background:var(--xang)"></span>Gasoline, change in VND/liter</span></div><div class="ch" id="c3"></div></div></div>
+<div id="v-avg"><p class="sub" id="h4"></p><div class="ch" id="c4"></div></div>
+<div id="v-gap"><p class="sub">Diesel price minus gasoline price, VND/liter. Above zero, diesel costs more.</p><div class="ch" id="c5"></div></div></div></section>
+<section class="panel"><div class="head"><h2>This year vs past years</h2><div class="tabs" id="yf" role="group" aria-label="Fuel"><button type="button" data-k="dau">Diesel</button><button type="button" data-k="xang">Gasoline</button></div></div>
 <div class="g2"><div><div class="leg" id="yl"></div><div class="ch" id="c7"></div></div><div class="scroll"><table id="yt"></table></div></div></section>
-<section id="why"><h2>Why prices moved</h2><div id="sum"></div>
+<section id="why" class="panel"><h2>Why prices moved</h2><div id="sum"></div>
 <div class="watch" data-until="2027-01-07"><h3>What to watch: the VAT exemption on fuel ends on 31 December 2026</h3><p>The Ministry of Finance has proposed bringing back 10% VAT on fuel from 1 January 2027. It estimates about 2,400 VND/liter more for diesel and 1,900 for gasoline. As of 23 December this was a proposal, not a decision. Source: <a href="https://cafef.vn/xang-dau-co-the-chiu-thue-vat-10-tro-lai-tu-ngay-1-1-2027-18826122322502871.chn">CafeF</a>.</p></div>
-<div id="heads" hidden><h3>Latest headlines</h3><div class="g2"><div><h4>World</h4><ul data-g="world"></ul></div><div><h4>Vietnam</h4><ul data-g="vietnam"></ul></div></div>
-<p class="src">Picked daily by keyword from the publishers' news feeds. Some are in Vietnamese.</p></div>
-<h3 id="evh">Main price moves in 2026</h3>
+<details id="heads" hidden><summary>Latest headlines</summary><div class="g2"><div><h4>World</h4><ul data-g="world"></ul></div><div><h4>Vietnam</h4><ul data-g="vietnam"></ul></div></div>
+<p class="src">Picked daily by keyword from the publishers' news feeds. Some are in Vietnamese.</p></details>
+<details id="moves"><summary>Main price moves in 2026</summary>
 <!-- Event notes, newest first. The price moves are worked out from data-from and data-to. -->
 <div class="ev" data-from="2026-12-17" data-to="2026-12-24"><div><p class="sub"></p><h3>A small rise after tanker attacks</h3><div class="mv"></div></div>
 <div><h4>World</h4><p>Iran hit at least eight oil tankers in one day, the most since the war began. Brent gained 5.5% in the week to 18 December and closed at $90.02 a barrel.</p><p class="src">Source: <a href="https://www.thenationalnews.com/business/energy/2026/12/19/oil-prices-post-5-per-cent-weekly-gain-as-iran-escalates-hormuz-attacks/">The National</a></p></div>
@@ -98,7 +103,7 @@ main section:nth-of-type(3) .g2{grid-template-columns:minmax(0,1fr);gap:20px}.sc
 <div class="ev" data-from="2026-10-08" data-to="2026-12-17"><div><p class="sub"></p><h3>More supply and a gasoline tax cut</h3><div class="mv"></div></div>
 <div><h4>World</h4><p>JPMorgan estimated a surplus of about 1.4 million barrels a day in October, and hopes grew that tension with Iran would ease. In December the International Energy Agency forecast oversupply in 2027.</p><p class="src">Source: <a href="https://dantri.com.vn/kinh-doanh/dieu-gi-khien-gia-xang-giam-hon-6600-donglit-chi-sau-4-ky-dieu-hanh-20261113101217172.htm">Dân trí</a>, <a href="https://hanoimoi.vn/gia-xang-dau-dong-loat-giam-manh-1771156.html">Hà Nội Mới</a></p></div>
 <div><h4>Vietnam</h4><p>The special consumption tax on gasoline went to 0% from 1 November 2026 to 31 March 2027. Diesel does not carry this tax, so its price did not change that day.</p><p class="src">Source: <a href="https://cand.vn/gia-xang-e5ron92-giam-hon-1800-donglit-post826478.html">Công an Nhân dân</a></p></div></div>
-<details><summary>Earlier in 2026</summary>
+<details class="in"><summary>Earlier in 2026</summary>
 <div class="ev" data-from="2026-07-02" data-to="2026-10-08"><div><p class="sub"></p><h3>Fighting returns to the Gulf</h3><div class="mv"></div></div>
 <div><h4>World</h4><p>Traffic through the Strait of Hormuz nearly stalled in July and Brent closed at $100.69. Fighting resumed on 30 August, and Brent passed $100 again on 9 September.</p><p class="src">Source: <a href="https://vov.vn/thi-truong/gia-xang-dau-hom-nay-247-gia-dau-vuot-moc-100-usdthung-do-gian-doan-nguon-cung-post1317959.vov">VOV</a>, <a href="https://mansfield.energy/2026/09/09/brent-tops-100-as-middle-east-supply-risks-keep-oil-and-diesel-prices-elevated/">Mansfield Energy</a></p></div>
 <div><h4>Vietnam</h4><p>Environmental protection tax stayed at zero and fuel stayed exempt from VAT, first to 30 September and then to 31 December. Taxes stayed low while world prices rose.</p><p class="src">Source: <a href="https://tapchikinhtetaichinh.vn/tu-0h-ngay-17-dieu-chinh-gia-ban-cac-mat-hang-xang-dau-trong-nuoc-160511.html">Finance magazine</a>, <a href="https://cand.vn/gia-xang-e5ron92-giam-hon-1800-donglit-post826478.html">Công an Nhân dân</a></p></div></div>
@@ -109,7 +114,7 @@ main section:nth-of-type(3) .g2{grid-template-columns:minmax(0,1fr);gap:20px}.sc
 <div><h4>World</h4><p>The US and Israel attacked Iran at the end of February and the strait closed. It carries about 20% of the oil the world uses. Brent rose to around $103 a barrel in March.</p><p class="src">Source: <a href="https://en.wikipedia.org/wiki/2026_Iran_war_fuel_crisis">Wikipedia</a>, <a href="https://nguoiquansat.vn/shs-bien-dong-hormuz-day-gia-xang-dau-trong-nuoc-tang-gan-60-viet-nam-kich-hoat-loat-giai-phap-ung-pho-kip-thoi-281986.html">Người Quan Sát</a></p></div>
 <div><h4>Vietnam</h4><p>The government cut fuel import tax to 0% in March, paid part of the price from the stabilization fund, and from 27 March removed environmental, special consumption and value added tax.</p><p class="src">Source: <a href="https://vneconomy.vn/ha-kich-san-thue-bao-ve-moi-truong-tu-0h-ngay-273.htm">VnEconomy</a>, <a href="https://dantri.com.vn/kinh-doanh/vi-sao-gia-xang-giam-manh-hon-9500-donglit-chi-trong-2-ngay-20260327071412343.htm">Dân trí</a></p></div></div>
 </details>
-<p class="sub" style="margin-top:16px">Notes on the main price moves were written on <time datetime="2026-12-25">25 Dec 2026</time> from the news sources linked above.</p></section>
+<p class="sub" style="margin-top:16px">Notes on the main price moves were written on <time datetime="2026-12-25">25 Dec 2026</time> from the news sources linked above.</p></details></section>
 </main>
 <footer><div class="w"><p>Source: <a href="https://www.petrolimex.com.vn/ndi/thong-cao-bao-chi.html">Petrolimex press releases</a>. Retail prices in Zone 1, VAT included. Independent page, not run by Petrolimex.</p><p>Gasoline is RON 95-III, now sold as E10 RON 95-III. Its prices start in 2024 and diesel 0.05S-II prices start in 2020.</p><p id="by">© 2026 SPM. For questions, please contact <a href="mailto:huu.nguyen@expeditors.com">huu.nguyen@expeditors.com</a></p></div></footer>
 <!-- One line per price change: [effective date, diesel zone 1, gasoline zone 1, diesel zone 2, gasoline zone 2]. Add new lines at the end. -->
@@ -490,7 +495,7 @@ const DEF=''+[...YS].reverse().find(y=>R.filter(r=>r.y===y).length>7);let yk='da
 const pick=()=>R.filter(r=>(!$('fy').value||r.y==$('fy').value)&&(!$('fq').value||r.q==$('fq').value)&&(!$('fm').value||r.m==$('fm').value));
 const head=(a,b)=>`<thead><tr><th>${a}</th>${b.map(x=>`<th>${x}</th>`).join('')}</tr></thead>`;
 function draw(){const w=pick(),y=$('fy').value,q=$('fq').value,m=$('fm').value,nm=[m?MN[m-1]:q?'Q'+q:'',y||(m||q?'of every year':'all years')].filter(Boolean).join(' ');
-$('body').hidden=!w.length;$('none').hidden=!!w.length;$('fs').textContent=w.length?`${w.length} price change${w.length>1?'s':''}, ${dl(w[0])} to ${dl(w.at(-1))}`:'';if(!w.length)return;
+$('body').hidden=$('more').hidden=!w.length;$('none').hidden=!!w.length;$('fs').textContent=w.length?`${w.length} price change${w.length>1?'s':''}, ${dl(w[0])} to ${dl(w.at(-1))}`:'';if(!w.length)return;
 $('h1').textContent='Prices in '+(nm==='all years'?'all years':nm);
 $('v-chg').hidden=dv!=='chg';$('v-avg').hidden=dv!=='avg';$('v-gap').hidden=dv!=='gap';document.querySelectorAll('#dt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===dv));
 line($('c1'),w,SE,{H:innerWidth<600?300:380,brk:(a,b)=>b.i-a.i>1,labels:1,title:dl,ticks:mticks,sub,label:'Fuel price, '+nm});
