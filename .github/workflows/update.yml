@@ -1,10 +1,11 @@
 name: Update prices
 
-# Prices and headlines, every day at 15:37 and 18:07 in Vietnam. Petrolimex usually changes prices on Thursday at 15:00.
+# Prices and headlines, twice an hour from 15:07 to 23:37 in Vietnam. Petrolimex usually changes
+# prices on Thursday at 15:00. GitHub often starts scheduled runs hours late or skips them, so
+# there are many. A run that finds nothing new changes nothing.
 on:
   schedule:
-    - cron: "37 8 * * *"
-    - cron: "7 11 * * *"
+    - cron: "7,37 8-16 * * *"
   workflow_dispatch:
   push:
     paths: [tools/fetch.py, tools/news.py, .github/workflows/update.yml]
