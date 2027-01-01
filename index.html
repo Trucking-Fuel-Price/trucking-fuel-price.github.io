@@ -75,7 +75,7 @@ main section:nth-of-type(1){grid-column:2;grid-row:1}main section:nth-of-type(2)
 main section:nth-of-type(3) .g2{grid-template-columns:minmax(0,1fr);gap:20px}.scroll #rep{min-width:0;font-size:15px}#rep th,#rep td{padding-left:8px}#rep td i{display:block;margin:0}}
 @media(min-width:2200px){.w{max-width:2040px}}
 </style></head><body>
-<header><div class="w"><div class="bar"><h1>Trucking Fuel Price</h1><button class="dl" id="dl" type="button" disabled>Export to Excel</button></div><p id="eff"></p><p>Last checked <time id="chk" datetime="2026-12-31"></time></p><p id="dls" class="sub" role="status"></p><div id="warn"></div>
+<header><div class="w"><div class="bar"><h1>Trucking Fuel Price</h1><button class="dl" id="dl" type="button" disabled>Export to Excel</button></div><p id="eff"></p><p>Last checked <time id="chk" datetime="2027-01-01"></time></p><p id="dls" class="sub" role="status"></p><div id="warn"></div>
 <div class="now" id="now"></div></div></header>
 <main class="w" id="price">
 <section class="panel"><div class="head"><h2>What changed</h2><label for="base">Compare with base date <select id="base"></select></label></div>
@@ -416,13 +416,14 @@ main section:nth-of-type(3) .g2{grid-template-columns:minmax(0,1fr);gap:20px}.sc
 ["2026-12-10", 23800, 18730],
 ["2026-12-17", 22180, 18040],
 ["2026-12-24", 22350, 18630, 22790, 19000],
-["2026-12-31", 21510, 18900, 21940, 19270]
+["2026-12-31", 21510, 18900, 21940, 19270],
+["2027-01-01", 23660, 20790, 24130, 21200]
 ]</script>
 <script>{
 const $=i=>document.getElementById(i),DAY=864e5,MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 // A price that this visitor's browser read from Petrolimex before GitHub added it (see the end of the script)
 const ROWS=JSON.parse($('data').textContent),SAVED=ROWS.at(-1);let live=null;try{live=JSON.parse(sessionStorage.getItem('live'))}catch{}
-if(live&&live[0]>SAVED[0])ROWS.push(live);
+if(live&&live[0]>=SAVED[0]&&live.slice(1).join()!==SAVED.slice(1).join()){if(live[0]===SAVED[0])ROWS.pop();ROWS.push(live)};
 const R=ROWS.map((r,i)=>{const[y,m,d]=r[0].split('-').map(Number);return{i,d:r[0],y,m,q:Math.ceil(m/3),day:d,t:Date.UTC(y,m-1,d),dau:r[1],xang:r[2],dau2:r[3],xang2:r[4]}});
 R.forEach((r,i)=>{const p=R[i-1];for(const k of['dau','xang']){r['c_'+k]=p&&r[k]&&p[k]?r[k]-p[k]:null;r['p_'+k]=r['c_'+k]===null?null:r['c_'+k]/p[k]}r.gap=r.xang?r.dau-r.xang:null});
 const S=[['dau','Diesel 0.05S-II'],['xang','Gasoline RON 95-III']],L=R.at(-1),P=R.at(-2),YS=[...new Set(R.map(r=>r.y))];
@@ -436,7 +437,7 @@ const group=(rows,by)=>{const M=new Map();for(const r of rows){const k=by==='y'?
 return[...M.values()].map(a=>{const r=a[0],o={y:r.y,m:r.m,q:r.q,n:a.length,t:by==='y'?r.y:by==='q'?r.y*4+r.q:r.y*12+r.m,lab:by==='y'?''+r.y:by==='q'?`Q${r.q} ${r.y}`:`${MN[r.m-1]} ${r.y}`};for(const[k]of S){const v=a.map(x=>x[k]).filter(Boolean);o[k]=v.length?avg(v):null;o['hi_'+k]=v.length?Math.max(...v):null;o['lo_'+k]=v.length?Math.min(...v):null;o['end_'+k]=v.length?v.at(-1):null}return o})};
 
 // Header and report tables
-$('eff').textContent='Petrolimex retail prices in Vietnam, Zone 1, VND/liter, effective 15:00 on '+dl(L);
+$('eff').textContent='Petrolimex retail prices in Vietnam, Zone 1, VND/liter, effective '+dl(L);
 const CK=$('chk').dateTime;$('chk').textContent=new Date(CK+'T00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
 if(Date.now()-Date.parse(CK)>3*DAY)$('warn').innerHTML='<div class="warn">This page has not been checked for more than three days, so a newer price may be out. See the source link at the bottom of the page.</div>';
 document.querySelector('#by').firstChild.data=`© ${Math.max(2026,new Date().getFullYear())} SPM. For questions, please contact `;
@@ -449,7 +450,7 @@ const why=k=>{const n=k==='dau'?'Diesel':'Gasoline',v=R.filter(r=>r.y===L.y&&r[k
 let j=R.length-2,run=0;const d=Math.sign(R[j]['c_'+k]);while(j>0&&d&&Math.sign(R[j]['c_'+k])===d){run++;j--}
 const t=s&&d&&s!==d&&run>1?`, after ${run} ${d<0?'falls':'rises'} in a row`:s&&s===d?`, the ${run+1===2?'second':run+1===3?'third':run+1+'th'} ${s<0?'fall':'rise'} in a row`:'';
 const h=L===hi?`This is the highest price of ${L.y}`:`It is ${pc(L[k]/hi[k]-1)} below the ${L.y} high of ${f(hi[k])} on ${ds(hi)}`,b=v[0]===L?'':Math.abs(L[k]/v[0][k]-1)<.005?' and about level with the first price of the year':` and ${pc(L[k]/v[0][k]-1)} ${L[k]<v[0][k]?'below':'above'} the first price of the year`;
-return`<p>${ar(c)}<b>${n}</b> ${s?`${s>0?'rose':'fell'} ${f(Math.abs(c))} VND/liter to ${f(L[k])}`:`stayed at ${f(L[k])} VND/liter`} on ${ds(L)}${t}. ${h}${b}.</p>`};
+return`<p>${ar(c)}<b>${n}</b> ${s?`${s>0?'rose':'fell'} ${f(Math.abs(c))} VND/liter to ${f(L[k])}`:`stayed at ${f(L[k])} VND/liter`} on ${ds(L)}${t}.${v.length<4?'':` ${h}${b}.`}</p>`};
 $('sum').innerHTML=why('dau')+why('xang');
 document.querySelectorAll('.ev').forEach(e=>{const a=R.find(r=>r.d===e.dataset.from),z=R.find(r=>r.d===e.dataset.to);e.querySelector('.sub').textContent=`${ds(a)} to ${ds(z)}`;
 e.querySelector('.mv').innerHTML=S.map(([k])=>`<div>${k==='dau'?'Diesel':'Gasoline'}: ${f(a[k])} to ${f(z[k])} ${ar(z[k]-a[k])}${pct(Math.abs(z[k]/a[k]-1))}</div>`).join('')});
@@ -457,12 +458,14 @@ for(const n of JSON.parse($('news').textContent)){const li=document.createElemen
 a.href=n.u;a.textContent=n.t;a.lang=n.l;a.rel='noopener';a.target='_blank';s.textContent=`${ds({y,m,day:d})}, ${n.s}`;li.append(a,s);document.querySelector(`#heads [data-g="${n.g}"]`)?.append(li);$('heads').hidden=false}
 document.querySelectorAll('[data-until]').forEach(e=>{e.hidden=Date.now()>Date.parse(e.dataset.until)});
 const T=[['Diesel 0.05S-II','dau'],['Gasoline E10 RON 95-III','xang']];
+// Prices can also change between two Thursdays, for example when a tax changes
+const CH=(Date.parse(L.d)-Date.parse(P.d))/DAY>5?'Weekly':'Latest';
 // The three tables of the weekly email, also used by the export
 const report=b=>{const n=R[b.i+1],pr=(a,c)=>`${ds(a)} – ${ds(c)}`,ch=(x,y,k)=>y[k]-x[k];
 const chg=(a,c,d,e)=>[...T.map(([l,k])=>[l+' (VND)',[ch(a,c,k),0],[ch(d,e,k),0]]),...T.map(([l,k])=>[l+' (%)',[ch(a,c,k)/a[k],1],[ch(d,e,k)/d[k],1]])];
-const same=b===P;return[{h:['Item',ds(b),...(same?[]:[ds(P)]),ds(L)],r:T.map(([l,k])=>[l+' (VND)',[b[k],2],...(same?[]:[[P[k],2]]),[L[k],2]])},{h:['Weekly change',pr(b,n),pr(P,L)],r:chg(b,n,P,L)},{h:['Change from base rate',pr(b,n),pr(b,L)],r:chg(b,n,b,L)}]};
+const same=b===P;return[{h:['Item',ds(b),...(same?[]:[ds(P)]),ds(L)],r:T.map(([l,k])=>[l+' (VND)',[b[k],2],...(same?[]:[[P[k],2]]),[L[k],2]])},{h:[CH+' change',pr(b,n),pr(P,L)],r:chg(b,n,P,L)},{h:['Change from base rate',pr(b,n),pr(b,L)],r:chg(b,n,b,L)}]};
 const rep=()=>{const b=R.find(r=>r.d===$('base').value),c=(x,k)=>`${ar(L[k]-x[k])}${f(Math.abs(L[k]-x[k]))} <i>${pct(L[k]/x[k]-1)}</i>`;
-$('rep').innerHTML=`<thead><tr><th>VND/liter</th><th>Base price<br>${ds(b)}</th><th>Last price<br>${ds(P)}</th><th>New price<br>${ds(L)}</th><th>Weekly<br>change</th><th>Change from<br>base</th></tr></thead><tbody>${S.map(([k])=>`<tr><th><span class="key" style="background:${col(k)}"></span>${k==='dau'?'Diesel':'Gasoline'}</th><td>${f(b[k])}</td><td>${f(P[k])}</td><td class="hi">${f(L[k])}</td><td class="hi">${c(P,k)}</td><td class="hi">${c(b,k)}</td></tr>`).join('')}</tbody>`};
+$('rep').innerHTML=`<thead><tr><th>VND/liter</th><th>Base price<br>${ds(b)}</th><th>Last price<br>${ds(P)}</th><th>New price<br>${ds(L)}</th><th>${CH}<br>change</th><th>Change from<br>base</th></tr></thead><tbody>${S.map(([k])=>`<tr><th><span class="key" style="background:${col(k)}"></span>${k==='dau'?'Diesel':'Gasoline'}</th><td>${f(b[k])}</td><td>${f(P[k])}</td><td class="hi">${f(L[k])}</td><td class="hi">${c(P,k)}</td><td class="hi">${c(b,k)}</td></tr>`).join('')}</tbody>`};
 $('base').onchange=rep;rep();
 
 // Charts
@@ -480,7 +483,7 @@ function line(el,rows,se,o){const v=rows.flatMap(r=>se.map(s=>r[s[0]])).filter(x
 const pad=(Math.max(...v)-Math.min(...v))*.08+100;let[lo,hi,st]=nice(Math.min(...v)-pad,Math.max(...v)+pad);if(o.zero){[lo,hi,st]=nice(Math.min(0,...v),Math.max(0,...v))}
 const l=52,r=30,t=22,b=30,H=o.H,{W,Y,s:s0}=base(el,H,lo,hi,st,l,r,t,b),a=rows[0].t,z=Math.max(rows.at(-1).t,a+1),X=q=>rows.length===1?(l+W-r)/2:l+(q-a)/(z-a)*(W-l-r);let s=s0;
 const tk=o.ticks(rows,W);s+=tick(tk.map(x=>Math.max(l+16,X(x[0]))),tk.map(x=>x[1]),W,H,70,8);
-for(const[k,,c,w]of se){let p='',on=false;rows.forEach((x,i)=>{if(x[k]==null){on=false;return}if(on&&o.brk&&o.brk(rows[i-1],x))on=false;p+=(on?'L':'M')+X(x.t).toFixed(1)+','+Y(x[k]).toFixed(1);on=true});s+=`<path d="${p}" fill="none" stroke="${c}" stroke-width="${w||2.5}" stroke-linejoin="round"/>`;{const v=rows.filter(x=>x[k]!=null);s+=(rows.length<16&&!o.plain?v:o.labels?v.slice(-1):[]).map(x=>`<circle cx="${X(x.t)}" cy="${Y(x[k])}" r="4" fill="${c}"/>`).join('')}}
+for(const[k,,c,w]of se){let p='',on=false;rows.forEach((x,i)=>{if(x[k]==null){on=false;return}if(on&&o.brk&&o.brk(rows[i-1],x))on=false;p+=(on?'L':'M')+X(x.t).toFixed(1)+','+Y(x[k]).toFixed(1);on=true});s+=`<path d="${p}" fill="none" stroke="${c}" stroke-width="${w||2.5}" stroke-linejoin="round"/>`;{const v=rows.filter(x=>x[k]!=null);s+=(v.length===1||rows.length<16&&!o.plain?v:o.labels?v.slice(-1):[]).map(x=>`<circle cx="${X(x.t)}" cy="${Y(x[k])}" r="4" fill="${c}"/>`).join('')}}
 if(o.labels){const box=[],put=(i,k,up)=>{if(rows[i][k]==null)return;const tx=f(rows[i][k]),w=tx.length*8,x=Math.min(W-w/2-2,Math.max(l+w/2,X(rows[i].t))),y=Y(rows[i][k])+(up?-11:21);if(y>H-b-2||y<12)return;const B=[x-w/2-3,y-13,x+w/2+3,y+3];if(box.some(q=>B[0]<q[2]&&B[2]>q[0]&&B[1]<q[3]&&B[3]>q[1]))return;for(const j of se)for(const p of rows)if(p[j[0]]!=null&&!(p===rows[i]&&j[0]===k)){const px=X(p.t),py=Y(p[j[0]]);if(px>B[0]&&px<B[2]&&py>B[1]&&py<B[3])return}box.push(B);s+=`<text class="v" x="${x}" y="${y}" text-anchor="middle">${tx}</text>`};
 const n=rows.length-1,up=!(rows[n].dau<rows[n].xang);put(n,'dau',up);put(n,'xang',!up);// label only the highest and lowest price of each fuel
 for(const hi of[true,false])for(const[k]of se){const v=rows.map((p,i)=>[p[k],i]).filter(q=>q[0]!=null);if(v.length)put(v.reduce((p,q)=>(hi?q[0]>p[0]:q[0]<p[0])?q:p)[1],k,hi)}}
@@ -503,7 +506,8 @@ $('body').hidden=$('more').hidden=!w.length;$('none').hidden=!!w.length;$('fs').
 $('h1').textContent='Prices in '+(nm==='all years'?'all years':nm);
 $('v-chg').hidden=dv!=='chg';$('v-avg').hidden=dv!=='avg';$('v-gap').hidden=dv!=='gap';document.querySelectorAll('#dt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===dv));
 line($('c1'),w,SE,{H:innerWidth<600?300:380,brk:(a,b)=>b.i-a.i>1,labels:1,title:dl,ticks:mticks,sub,label:'Fuel price, '+nm});
-$('st').innerHTML=head('VND/liter',['Average','Highest','Lowest','Change over period'])+'<tbody>'+S.map(([k,n])=>{const v=w.filter(r=>r[k]);if(!v.length)return`<tr><th>Gasoline</th><td colspan="4">No data before 2024</td></tr>`;const hi=v.reduce((a,b)=>b[k]>a[k]?b:a),lo=v.reduce((a,b)=>b[k]<a[k]?b:a),a=v[0],z=v.at(-1);return`<tr><th><span class="key" style="background:${col(k)}"></span>${k==='dau'?'Diesel':'Gasoline'}</th><td>${f(avg(v.map(r=>r[k])))}</td><td>${f(hi[k])} <i>${ds(hi)}</i></td><td>${f(lo[k])} <i>${ds(lo)}</i></td><td>${ar(z[k]-a[k])}${f(Math.abs(z[k]-a[k]))} <i>${pct(z[k]/a[k]-1)}</i></td></tr>`}).join('')+'</tbody>';
+const one=w[0]?.y===w.at(-1)?.y,dt=r=>one?p2(r.day)+' '+MN[r.m-1]:ds(r);
+$('st').innerHTML=head('VND/liter',['Average','Highest','Lowest','Change over period'])+'<tbody>'+S.map(([k,n])=>{const v=w.filter(r=>r[k]);if(!v.length)return`<tr><th>Gasoline</th><td colspan="4">No data before 2024</td></tr>`;const hi=v.reduce((a,b)=>b[k]>a[k]?b:a),lo=v.reduce((a,b)=>b[k]<a[k]?b:a),a=v[0],z=v.at(-1);return`<tr><th><span class="key" style="background:${col(k)}"></span>${k==='dau'?'Diesel':'Gasoline'}</th><td>${f(avg(v.map(r=>r[k])))}</td><td>${f(hi[k])} <i>${dt(hi)}</i></td><td>${f(lo[k])} <i>${dt(lo)}</i></td><td>${ar(z[k]-a[k])}${f(Math.abs(z[k]-a[k]))} <i>${pct(z[k]/a[k]-1)}</i></td></tr>`}).join('')+'</tbody>';
 const bo={H:280,x:r=>`${r.day} ${MN[r.m-1]}`+(y?'':` ${r.y%100}`),title:dl};
 if(dv==='chg'){bars($('c2'),w,[['c_dau','Diesel',col('dau')]],{...bo,label:'Diesel change at each adjustment, '+nm});bars($('c3'),w,[['c_xang','Gasoline',col('xang')]],{...bo,label:'Gasoline change at each adjustment, '+nm})}
 const mo=group(w,'m'),qu=mo.length>24,G=qu?group(w,'q'):mo;$('h4').textContent=`Average price by ${qu?'quarter':'month'}, VND/liter`;if(dv==='avg')bars($('c4'),G,SE,{H:320,val:1,x:g=>g.lab,title:g=>g.lab,label:$('h4').textContent});
@@ -544,7 +548,7 @@ const D=B.addWorksheet('Dashboard',{views:[{showGridLines:false}]}),N='#,##0',NC
 D.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0};
 D.getColumn(1).width=34;for(let c=2;c<=14;c++)D.getColumn(c).width=15;
 D.getCell('A1').value='Trucking Fuel Price';D.getCell('A1').font={name:'Calibri',bold:true,size:20,color:{argb:NAVY}};
-D.getCell('A2').value=`Petrolimex retail price, Zone 1, VND/liter, VAT included. Latest price effective 15:00 on ${dl(L)}.`;D.getCell('A2').font={name:'Calibri',size:11,color:{argb:'FF56534F'}};
+D.getCell('A2').value=`Petrolimex retail price, Zone 1, VND/liter, VAT included. Latest price effective ${dl(L)}.`;D.getCell('A2').font={name:'Calibri',size:11,color:{argb:'FF56534F'}};
 let r=4;for(const t of report(R.find(x=>x.d===$('base').value))){const h=D.getRow(r);t.h.forEach((x,i)=>h.getCell(i+1).value=x);h.height=32;hd(h,1,t.h.length);t.r.forEach((x,j)=>{const w=D.getRow(r+1+j);w.getCell(1).value=x[0];w.getCell(1).font={name:'Calibri',size:11,bold:true};w.getCell(1).border=box;x.slice(1).forEach(([v,m],i)=>{const c=w.getCell(i+2);c.value=v;c.numFmt=m===2?N:m?'0.0%;-0.0%':'#,##0;(#,##0)';c.border=box;c.alignment={horizontal:'right'};c.font={name:'Calibri',size:11,bold:i===x.length-2}})});r+=t.r.length+2}
 const top=r;
 sheet('All data',[['Date',14,DT],['Diesel 0.05S-II',14,N],['Gasoline RON 95-III',14,N],['Diesel change',13,NC],['Gasoline change',13,NC],['Diesel change %',13,PC],['Gasoline change %',13,PC],['Diesel minus gasoline',14,NC],['Year',9],['Quarter',10],['Month',9]],R.map(x=>[day(x),x.dau,x.xang,x.c_dau,x.c_xang,x.p_dau,x.p_xang,x.gap,x.y,'Q'+x.q,MN[x.m-1]]));
@@ -577,11 +581,12 @@ if(d)await d.save({filename,data});else{const a=document.createElement('a');a.hr
 // Read the current prices from Petrolimex. The same checks as tools/update.py; if anything looks wrong, keep the saved prices.
 (async()=>{try{
 const items=(await(await fetch('https://portals.petrolimex.com.vn/~apis/portals/cms.item/search?object-identity=search&x-request=eyJGaWx0ZXJCeSI6IHsiQW5kIjogW3siU3lzdGVtSUQiOiB7IkVxdWFscyI6ICI2NzgzZGMxMjcxZmY0NDllOTViNzRhOTUyMDk2NDE2OSJ9fSwgeyJSZXBvc2l0b3J5SUQiOiB7IkVxdWFscyI6ICJhOTU0NTFlMjNiNDc0ZmU1ODg2YmZiN2NmODQzZjUzYyJ9fSwgeyJSZXBvc2l0b3J5RW50aXR5SUQiOiB7IkVxdWFscyI6ICIzODAxMzc4ZmUxZTA0NWIxYWZhMTBkZTdjNTc3NjEyNCJ9fSwgeyJTdGF0dXMiOiB7IkVxdWFscyI6ICJQdWJsaXNoZWQifX1dfSwgIlNvcnRCeSI6IHsiTGFzdE1vZGlmaWVkIjogIkRlc2NlbmRpbmcifSwgIlBhZ2luYXRpb24iOiB7IlRvdGFsUmVjb3JkcyI6IC0xLCAiVG90YWxQYWdlcyI6IDAsICJQYWdlU2l6ZSI6IDAsICJQYWdlTnVtYmVyIjogMH19',{signal:AbortSignal.timeout(15000)})).json()).Objects,pick=t=>{const a=items.filter(x=>x.Title.trim()===t);if(a.length!==1)throw Error(t);return a[0]};
-const a=pick('DO 0,05S-II'),b=pick('Xăng E10 RON 95-III'),day=ms=>new Date(ms+7*36e5).toISOString().slice(0,10),now=day(Date.now());
-const row=[day(Math.max(Date.parse(a.LastModified),Date.parse(b.LastModified))),...[a.Zone1Price,b.Zone1Price,a.Zone2Price,b.Zone2Price].map(Number)],[d,d1,g1,d2,g2]=row;
+const a=pick('DO 0,05S-II'),b=pick('Xăng E10 RON 95-III'),day=ms=>new Date(ms+7*36e5).toISOString().slice(0,10),now=day(Date.now()),H=36e5;
+// Prices that start at midnight are entered in the last hour of the day before
+const row=[day(Math.max(Date.parse(a.LastModified),Date.parse(b.LastModified))+H),...[a.Zone1Price,b.Zone1Price,a.Zone2Price,b.Zone2Price].map(Number)],[d,d1,g1,d2,g2]=row;
 if(!row.slice(1).every(Number.isInteger))return;
 if(row.slice(1).join()!==SAVED.slice(1).join()){
-if(d<=SAVED[0]||d>now||Math.abs(d1/SAVED[1]-1)>.35||Math.abs(g1/SAVED[2]-1)>.35||d2<=d1||d2>=d1*1.05||g2<=g1||g2>=g1*1.05)return;
+if(d<SAVED[0]||d>day(Date.now()+H)||Math.abs(d1/SAVED[1]-1)>.35||Math.abs(g1/SAVED[2]-1)>.35||d2<=d1||d2>=d1*1.05||g2<=g1||g2>=g1*1.05)return;
 if(JSON.stringify(row)!==JSON.stringify(live)){sessionStorage.setItem('live',JSON.stringify(row));location.reload();return}}
 $('chk').dateTime=now;$('chk').textContent=new Date(now+'T00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});$('warn').innerHTML='';
 }catch(e){console.info('Petrolimex prices could not be read, showing the saved ones.',e.message)}})();

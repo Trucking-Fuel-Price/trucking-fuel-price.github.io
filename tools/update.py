@@ -2,7 +2,7 @@
   python3 tools/update.py check 2026-12-31
       record that the press releases were checked on this date
   python3 tools/update.py add 2026-12-31 DIESEL_Z1 GASOLINE_Z1 DIESEL_Z2 GASOLINE_Z2
-      add one price change (whole VND/liter)
+      add one price change (whole VND/liter); a second change on the same date replaces the first
 """
 import datetime, json, pathlib, re, sys
 
@@ -22,7 +22,12 @@ else:
     if len(prices) != 4:
         sys.exit(__doc__)
     block = re.search(r'(<script id="data" type="application/json">)(.*?)(\n?</script>)', html, re.S)
-    last = json.loads(block[2])[-1]
+    saved = json.loads(block[2])
+    text = block[2].rstrip()[:-1].rstrip()
+    if day == saved[-1][0]:
+        saved.pop()
+        text = text[: text.rindex("[")].rstrip().rstrip(",")
+    last = saved[-1]
     if day <= last[0]:
         sys.exit(f"{day} is not after the last date on the page, {last[0]}.")
     for name, new, old in (("Diesel", prices[0], last[1]), ("Gasoline", prices[1], last[2])):
@@ -30,8 +35,7 @@ else:
             sys.exit(f"{name} moves from {old} to {new}, more than 35%. Check the release.")
     if not (prices[0] < prices[2] < prices[0] * 1.05 and prices[1] < prices[3] < prices[1] * 1.05):
         sys.exit("Zone 2 should be slightly above Zone 1. Check the order of the numbers.")
-    rows = block[2].rstrip()[:-1].rstrip()
-    data = f"{rows},\n{json.dumps([day, *prices])}\n]"
+    data = f"{text},\n{json.dumps([day, *prices])}\n]"
     json.loads(data)
     html = html[: block.start(2)] + data + html[block.end(2):]
 

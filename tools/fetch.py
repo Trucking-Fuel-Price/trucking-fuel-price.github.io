@@ -38,7 +38,8 @@ with urllib.request.urlopen(url, timeout=60) as reply:
 diesel, gasoline = pick(items, "DO 0,05S-II"), pick(items, "Xăng E10 RON 95-III")
 prices = [int(diesel["Zone1Price"]), int(gasoline["Zone1Price"]), int(diesel["Zone2Price"]), int(gasoline["Zone2Price"])]
 changed = max(datetime.datetime.fromisoformat(i["LastModified"].replace("Z", "+00:00")) for i in (diesel, gasoline))
-day = changed.astimezone(VIETNAM).date().isoformat()
+# Prices that start at midnight are entered in the last hour of the day before
+day = (changed.astimezone(VIETNAM) + datetime.timedelta(hours=1)).date().isoformat()
 
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 last = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S)[1])[-1]
